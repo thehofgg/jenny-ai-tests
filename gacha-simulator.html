@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>สุ่มสกินแห่งตำนาน — Legendary Gacha Simulator</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Noto+Sans+Thai:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--gold:#c9a227;--gold-l:#e8c96a;--gold-p:#f5e8b0;--pur:#3d1f6e;--purm:#5b2d9e;--purl:#9b6de0;--dk:#0d0a1a;--pk:#e879c0;--cy:#4dd9f7;--tx:#f0e8ff;--txd:rgba(240,232,255,0.55);--txf:rgba(240,232,255,0.28);--bd:rgba(201,162,39,0.2);--bdb:rgba(201,162,39,0.5);--card:rgba(255,255,255,0.04);--r:12px;--rs:8px;--rl:18px}
+html{font-size:15px}
+body{font-family:'Noto Sans Thai',sans-serif;background:#0d0a1a;color:var(--tx);min-height:100vh;overflow-x:hidden}
+body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellipse 80% 50% at 50% -10%,rgba(91,45,158,0.35) 0%,transparent 70%),radial-gradient(ellipse 50% 40% at 90% 80%,rgba(201,162,39,0.12) 0%,transparent 60%);pointer-events:none;z-index:0}
+.wrap{position:relative;z-index:1;max-width:920px;margin:0 auto;padding:2rem 1.25rem 4rem}
+.header{text-align:center;padding:2rem 0 2.5rem;border-bottom:0.5px solid var(--bd);margin-bottom:2rem}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:11px;letter-spacing:.18em;color:var(--gold);background:rgba(201,162,39,0.1);border:0.5px solid var(--bdb);border-radius:999px;padding:4px 14px;margin-bottom:1rem;text-transform:uppercase}
+h1{font-family:'Cinzel',serif;font-size:2.4rem;font-weight:700;color:#fff;letter-spacing:.04em;line-height:1.15;margin-bottom:.5rem}
+h1 span{color:var(--gold)}
+.header-sub{font-size:13px;color:var(--txd);max-width:480px;margin:0 auto 1.2rem;line-height:1.6}
+.skin-pill-row{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:.75rem}
+.skin-pill{font-size:11px;padding:4px 12px;border-radius:999px;background:rgba(155,109,224,0.15);border:0.5px solid rgba(155,109,224,0.35);color:#c4a8f0}
+.level-card{background:rgba(61,31,110,0.28);border:0.5px solid var(--bd);border-radius:var(--rl);padding:1rem 1.1rem;margin-bottom:1.5rem}
+.level-card-inner{display:grid;grid-template-columns:1fr auto;gap:1rem;align-items:start}
+.lvl-ey{font-size:10px;color:var(--txf);letter-spacing:.1em;text-transform:uppercase;margin-bottom:3px}
+.lvl-big{display:flex;align-items:baseline;gap:8px;margin-bottom:8px}
+.lvl-num{font-family:'Cinzel',serif;font-size:2rem;font-weight:700;color:#fff}
+.lvl-mul{font-size:1rem;color:var(--gold);font-weight:500}
+.bar-bg{background:rgba(255,255,255,0.08);border-radius:999px;height:5px;margin-bottom:4px;overflow:hidden}
+.bar-fill{height:100%;background:linear-gradient(90deg,var(--gold),#e879c0);border-radius:999px;transition:width .5s cubic-bezier(.4,0,.2,1)}
+.lvl-pts{font-size:11px;color:var(--txd)}
+.chips{display:flex;flex-wrap:wrap;gap:4px;justify-content:flex-end}
+.chip{font-size:10px;padding:3px 8px;border-radius:999px;background:rgba(255,255,255,0.06);border:0.5px solid rgba(255,255,255,0.1);color:var(--txd)}
+.chip.leg{background:rgba(201,162,39,0.12);border-color:rgba(201,162,39,0.35);color:var(--gold-l)}
+.stats{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-bottom:1.25rem}
+.sc{background:var(--card);border:0.5px solid var(--bd);border-radius:var(--r);padding:.85rem .75rem;text-align:center}
+.sc-lbl{font-size:10px;color:var(--txf);letter-spacing:.08em;text-transform:uppercase;margin-bottom:4px}
+.sc-val{font-size:14px;font-weight:500;color:#fff}
+.sc.hi .sc-val{color:var(--gold-l)}
+.pulls{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-bottom:1.25rem}
+.pb{border:none;cursor:pointer;border-radius:var(--rl);padding:.9rem .75rem;display:flex;flex-direction:column;align-items:center;gap:6px;transition:transform .18s,filter .18s;font-family:inherit}
+.pb:hover{transform:translateY(-2px);filter:brightness(1.1)}
+.pb:active{transform:scale(.97)}
+.pb:disabled{opacity:.35;cursor:not-allowed;transform:none}
+.pb-s{background:#3d1f6e;border:0.5px solid rgba(155,109,224,0.5);color:#fff}
+.pb-t{background:#c9a227;border:0.5px solid var(--bdb);color:#1a1000}
+.pb-r{background:var(--card);border:0.5px solid var(--bd);color:var(--txd)}
+.pb-r:hover{color:#fff;background:rgba(255,255,255,0.07)}
+.pb-lbl{font-size:14px;font-weight:600}
+.pb-sub{font-size:10px;padding:2px 9px;border-radius:999px;background:rgba(0,0,0,0.2);white-space:nowrap}
+.pb-t .pb-sub{background:rgba(0,0,0,0.22);color:rgba(26,16,0,0.7)}
+.batch{background:rgba(201,162,39,0.07);border:0.5px solid rgba(201,162,39,0.28);border-radius:var(--r);padding:.9rem;margin-bottom:1.1rem;display:none}
+.batch-title{font-size:11px;font-weight:500;color:var(--gold-l);margin-bottom:.5rem;text-transform:uppercase;letter-spacing:.06em}
+.batch-g{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.bi .bl{font-size:9px;color:var(--txf)}
+.bi .bv{font-size:13px;font-weight:500;margin-top:2px}
+.rar-mini{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:1.25rem}
+.rc{background:var(--card);border:0.5px solid var(--bd);border-radius:var(--rs);padding:.7rem;text-align:center}
+.rc-lbl{font-size:10px;color:var(--txf);text-transform:uppercase;letter-spacing:.1em}
+.rc-val{font-size:15px;font-weight:500;margin-top:3px}
+.rcc{color:#c0c0c0}.rcr{color:#60aaff}.rce{color:#c084fc}.rcl{color:var(--gold-l)}
+.res-hdr{display:flex;justify-content:space-between;align-items:center;margin-bottom:.65rem}
+.res-ttl{font-size:14px;font-weight:500}
+.res-sub{font-size:10px;color:var(--txf)}
+.res-tag{font-size:10px;padding:3px 9px;border-radius:999px;background:var(--card);border:0.5px solid var(--bd);color:var(--txd)}
+.res-list{max-height:360px;overflow-y:auto;display:flex;flex-direction:column;gap:5px}
+.res-list::-webkit-scrollbar{width:3px}
+.res-list::-webkit-scrollbar-thumb{background:rgba(201,162,39,0.3);border-radius:2px}
+.rrow{display:flex;justify-content:space-between;align-items:center;padding:.65rem .85rem;border-radius:var(--rs);border:0.5px solid var(--bd)}
+.rrow-n{background:var(--card)}
+.rrow-l{background:linear-gradient(135deg,rgba(201,162,39,0.1),rgba(232,121,192,0.09));border-color:rgba(201,162,39,0.42)}
+.rn{font-size:13px;font-weight:500}
+.rs2{font-size:10px;color:var(--txf);margin-top:2px}
+.rbadge{font-size:9px;padding:2px 9px;border-radius:999px;font-weight:500}
+.bco{background:rgba(192,192,192,0.12);border:0.5px solid rgba(192,192,192,0.25);color:#d0d0d0}
+.bra{background:rgba(96,170,255,0.12);border:0.5px solid rgba(96,170,255,0.25);color:#90c0ff}
+.bep{background:rgba(192,132,252,0.12);border:0.5px solid rgba(192,132,252,0.3);color:#d0a0fc}
+.ble{background:rgba(201,162,39,0.22);border:0.5px solid rgba(201,162,39,0.45);color:var(--gold)}
+.bdu{background:rgba(231,76,60,0.18);border:0.5px solid rgba(231,76,60,0.35);color:#f09595}
+.rpts{font-size:9px;color:var(--gold);margin-top:2px;text-align:right}
+.empty{text-align:center;padding:2rem;color:var(--txf);font-size:12px;border:0.5px dashed var(--bd);border-radius:var(--r)}
+.tabs-bar{display:flex;background:rgba(255,255,255,0.05);border:0.5px solid var(--bd);border-radius:var(--rl);padding:3px;gap:3px;margin-bottom:1.5rem}
+.tb{flex:1;padding:8px 6px;border-radius:11px;border:none;background:transparent;color:var(--txd);font-size:13px;font-family:inherit;cursor:pointer;transition:all .2s}
+.tb.a{background:#fff;color:#1a1000;font-weight:500}
+.tp{display:none}.tp.a{display:block}
+
+/* EV People Sim */
+.ev-sec-title{font-size:14px;font-weight:500;color:#fff;margin-bottom:4px}
+.ev-sec-sub{font-size:12px;color:var(--txd);margin-bottom:1.25rem;line-height:1.55}
+.cfg-disp{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:1.25rem;background:rgba(255,255,255,0.03);border:0.5px solid var(--bd);border-radius:var(--r);padding:1rem}
+.cfg-lbl{font-size:10px;color:var(--txf);margin-bottom:3px;text-transform:uppercase;letter-spacing:.06em}
+.cfg-val{font-size:13px;font-weight:500;color:var(--gold-l)}
+.run-bar{background:rgba(77,217,247,0.05);border:0.5px solid rgba(77,217,247,0.18);border-radius:var(--r);padding:1rem;margin-bottom:1.25rem}
+.run-title{font-size:12px;font-weight:500;color:#a0e8f8;margin-bottom:.65rem}
+.run-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:.75rem}
+.run-btn{border:none;background:rgba(77,217,247,0.12);border:0.5px solid rgba(77,217,247,0.3);color:#4dd9f7;border-radius:var(--rs);padding:8px 4px;font-size:12px;cursor:pointer;font-family:inherit;font-weight:500;transition:background .15s}
+.run-btn:hover{background:rgba(77,217,247,0.22)}
+.run-btn:disabled{opacity:.4;cursor:not-allowed}
+.btn-sm{border:0.5px solid var(--bd);background:transparent;color:var(--txd);border-radius:var(--rs);padding:5px 12px;cursor:pointer;font-size:11px;font-family:inherit}
+.btn-sm:hover{color:#fff;background:var(--card)}
+.btn-export{border:0.5px solid rgba(97,199,97,0.4);background:rgba(97,199,97,0.1);color:#a0e0a0;border-radius:var(--rs);padding:5px 12px;cursor:pointer;font-size:11px;font-family:inherit;margin-left:6px}
+.btn-export:hover{background:rgba(97,199,97,0.18)}
+.btn-export:disabled{opacity:.35;cursor:not-allowed}
+.loading-ev{text-align:center;padding:2rem;color:var(--txd);font-size:13px;display:none}
+.spinner{display:inline-block;width:18px;height:18px;border:2px solid rgba(77,217,247,0.2);border-top-color:#4dd9f7;border-radius:50%;animation:spin .7s linear infinite;vertical-align:middle;margin-right:8px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.sumcards{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:1.25rem}
+.smc{background:var(--card);border:0.5px solid var(--bd);border-radius:var(--r);padding:.85rem .75rem;text-align:center}
+.smc-lbl{font-size:9px;color:var(--txf);text-transform:uppercase;letter-spacing:.08em;margin-bottom:4px}
+.smc-val{font-size:14px;font-weight:500;color:#fff}
+.smc.gold .smc-val{color:var(--gold-l)}
+.smc.cyan .smc-val{color:#4dd9f7}
+.smc.pink .smc-val{color:#e879c0}
+.smc.green .smc-val{color:#a0e0a0}
+.dist-sec{background:rgba(61,31,110,0.2);border:0.5px solid var(--bd);border-radius:var(--r);padding:1rem;margin-bottom:1.25rem}
+.dist-title{font-size:12px;font-weight:500;color:var(--gold-l);margin-bottom:.75rem}
+.dist-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.dist-item{background:rgba(0,0,0,0.2);border-radius:var(--rs);padding:.65rem .5rem;text-align:center}
+.di-lbl{font-size:10px;color:var(--txf);margin-bottom:2px}
+.di-val{font-size:13px;font-weight:500;color:var(--gold-l)}
+.di-sub{font-size:9px;color:var(--txf);margin-top:2px}
+.bar-wrap{margin-bottom:1.25rem}
+.bar-title{font-size:11px;color:var(--txd);margin-bottom:.6rem}
+.histo{display:flex;align-items:flex-end;gap:3px;height:80px;border-bottom:0.5px solid var(--bd)}
+.hcol{display:flex;flex-direction:column;align-items:center;flex:1;height:100%;justify-content:flex-end}
+.hbar{width:100%;border-radius:3px 3px 0 0;background:linear-gradient(180deg,rgba(201,162,39,0.8),rgba(201,162,39,0.3));min-height:2px;transition:height .4s}
+.hx{display:flex;gap:3px;margin-top:4px}
+.hxl{flex:1;text-align:center;font-size:8px;color:var(--txf)}
+.ev-table-wrap{overflow-x:auto;border-radius:var(--rs);border:0.5px solid rgba(77,217,247,0.13);max-height:340px;overflow-y:auto}
+.ev-table-wrap::-webkit-scrollbar{width:3px;height:3px}
+.ev-table-wrap::-webkit-scrollbar-thumb{background:rgba(201,162,39,0.3);border-radius:2px}
+table{width:100%;border-collapse:collapse;font-size:11px;min-width:700px}
+thead{background:rgba(77,217,247,0.07);position:sticky;top:0}
+th{padding:9px 10px;text-align:left;font-weight:500;color:rgba(77,217,247,0.75);border-bottom:0.5px solid rgba(77,217,247,0.13);font-size:10px;text-transform:uppercase;letter-spacing:.05em;white-space:nowrap}
+td{padding:7px 10px;border-top:0.5px solid rgba(255,255,255,0.05);color:var(--tx)}
+.evbdg{font-size:9px;padding:2px 7px;border-radius:999px;font-weight:500}
+.evg{background:rgba(97,199,97,0.18);border:0.5px solid rgba(97,199,97,0.35);color:#a0e0a0}
+.evr{background:rgba(231,76,60,0.18);border:0.5px solid rgba(231,76,60,0.28);color:#f09595}
+.lucky{background:rgba(201,162,39,0.2);border:0.5px solid rgba(201,162,39,0.4);color:var(--gold-l)}
+.unlucky{background:rgba(155,109,224,0.2);border:0.5px solid rgba(155,109,224,0.4);color:#c4a8f0}
+.table-hdr2{display:flex;justify-content:space-between;align-items:center;margin-bottom:.6rem}
+.t-ttl{font-size:12px;color:rgba(77,217,247,0.8);text-transform:uppercase;letter-spacing:.08em}
+.t-sub{font-size:10px;color:var(--txf)}
+
+/* Settings */
+.ss{background:var(--card);border:0.5px solid var(--bd);border-radius:var(--r);padding:1.1rem;margin-bottom:.9rem}
+.ss h3{font-size:13px;font-weight:500;margin-bottom:.85rem;color:#fff}
+.fg{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.fg4{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}
+.fld label{display:block;font-size:10px;color:var(--txd);margin-bottom:3px;letter-spacing:.04em}
+.fld input{width:100%;background:rgba(0,0,0,0.3);border:0.5px solid rgba(255,255,255,0.11);border-radius:var(--rs);padding:6px 9px;color:#fff;font-size:12px;font-family:inherit}
+.fld input:focus{outline:none;border-color:rgba(201,162,39,0.45)}
+.rh{display:flex;justify-content:space-between;align-items:center;margin-bottom:.7rem}
+.rtb{font-size:10px;padding:2px 9px;border-radius:999px;font-weight:500}
+.rtg{background:rgba(97,199,97,0.15);border:0.5px solid rgba(97,199,97,0.35);color:#a0e0a0}
+.rtb2{background:rgba(231,76,60,0.15);border:0.5px solid rgba(231,76,60,0.3);color:#f09595}
+.sk-row{background:rgba(0,0,0,0.18);border:0.5px solid var(--bd);border-radius:var(--rs);padding:.75rem;margin-bottom:7px}
+.sk-fields{display:grid;grid-template-columns:1fr 1fr 65px auto;gap:7px;align-items:end}
+.bdel{border:0.5px solid rgba(231,76,60,0.3);background:transparent;color:#f09595;border-radius:var(--rs);padding:5px 10px;cursor:pointer;font-size:11px;font-family:inherit}
+.bdel:hover{background:rgba(231,76,60,0.1)}
+.badd{border:0.5px solid var(--bdb);background:rgba(201,162,39,0.09);color:var(--gold-l);border-radius:var(--rs);padding:4px 12px;cursor:pointer;font-size:11px;font-family:inherit}
+.badd:hover{background:rgba(201,162,39,0.16)}
+.rwarn{background:rgba(231,76,60,0.09);border:0.5px solid rgba(231,76,60,0.32);border-radius:var(--rs);padding:.65rem .9rem;margin-bottom:1.1rem;font-size:12px;color:#f09595;display:none}
+@keyframes fi{from{opacity:0;transform:translateY(-5px)}to{opacity:1;transform:none}}
+.fi{animation:fi .22s ease}
+@media(max-width:600px){
+  .stats,.sumcards{grid-template-columns:repeat(2,1fr)}
+  .pulls{grid-template-columns:1fr 1fr}
+  .pb-r{grid-column:1/-1}
+  .run-grid,.dist-grid,.fg4{grid-template-columns:repeat(2,1fr)}
+  h1{font-size:1.7rem}
+  .level-card-inner{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="header">
+  <div class="eyebrow">✦ Legendary Skin Gacha Tool</div>
+  <h1 id="bannerName">สุ่มสกิน<span>แห่งตำนาน</span></h1>
+  <p class="header-sub" id="themeNote">ตู้สกิน Legendary ธีมนักแสดงและนักเขียนบท แรงบันดาลใจจากบทละคร Macbeth</p>
+  <div class="skin-pill-row" id="skinBadges"></div>
+</header>
+
+<div class="level-card">
+  <div class="level-card-inner">
+    <div>
+      <div class="lvl-ey">ระดับการปรากฎปัจจุบัน</div>
+      <div class="lvl-big"><div class="lvl-num" id="levelNum">ขั้น 1</div><div class="lvl-mul" id="multNum">× 1.0</div></div>
+      <div class="bar-bg"><div class="bar-fill" id="levelBar" style="width:0%"></div></div>
+      <div class="lvl-pts" id="ptsText">0 / 50 เศษดาว</div>
+    </div>
+    <div class="chips" id="rateChips"></div>
+  </div>
+</div>
+
+<div id="rateWarn" class="rwarn">⚠ Rate รวมไม่ครบ 100% — ระบบล็อกการสุ่มจนกว่าจะปรับ Rate ให้ครบ</div>
+
+<div class="tabs-bar">
+  <button class="tb a" onclick="switchTab('sim')">✦ จำลองการสุ่ม</button>
+  <button class="tb" onclick="switchTab('ev')">◈ EV Summary</button>
+  <button class="tb" onclick="switchTab('settings')">⚙ ตั้งค่าตู้</button>
+</div>
+
+<!-- SIM TAB -->
+<div id="tab-sim" class="tp a">
+  <div class="stats">
+    <div class="sc"><div class="sc-lbl">สุ่มทั้งหมด</div><div class="sc-val" id="sTotalPulls">0 ครั้ง</div></div>
+    <div class="sc"><div class="sc-lbl">ใช้ Cubes</div><div class="sc-val" id="sCubes">0</div></div>
+    <div class="sc"><div class="sc-lbl">เงินจริง</div><div class="sc-val" id="sBaht">0 ฿</div></div>
+    <div class="sc hi"><div class="sc-lbl">Legendary</div><div class="sc-val" id="sLeg">0</div></div>
+    <div class="sc hi"><div class="sc-lbl">EV จริง</div><div class="sc-val" id="sEV">—</div></div>
+  </div>
+  <div class="pulls">
+    <button class="pb pb-s" id="btn1" onclick="doPull(1)"><span class="pb-lbl">✦ สุ่ม 1 ครั้ง</span><span class="pb-sub" id="cost1">300 Cubes · 60 ฿</span></button>
+    <button class="pb pb-t" id="btn10" onclick="doPull(10)"><span class="pb-lbl">✦ สุ่ม 10 ครั้ง</span><span class="pb-sub" id="cost10">3,000 Cubes · 600 ฿</span></button>
+    <button class="pb pb-r" onclick="doReset()">↺ รีเซ็ต</button>
+  </div>
+  <div id="batchBox" class="batch">
+    <div class="batch-title">สรุป Batch ล่าสุด</div>
+    <div class="batch-g">
+      <div class="bi"><div class="bl">จำนวน</div><div class="bv" id="bTimes">—</div></div>
+      <div class="bi"><div class="bl">ต้นทุน</div><div class="bv" id="bBaht">—</div></div>
+      <div class="bi"><div class="bl">มูลค่าคืน</div><div class="bv" id="bVal">—</div></div>
+      <div class="bi"><div class="bl">Legendary</div><div class="bv" id="bLeg">—</div></div>
+      <div class="bi"><div class="bl">EV</div><div class="bv" id="bEV">—</div></div>
+    </div>
+  </div>
+  <div class="rar-mini">
+    <div class="rc"><div class="rc-lbl">Common</div><div class="rc-val rcc" id="mCommon">0</div></div>
+    <div class="rc"><div class="rc-lbl">Rare</div><div class="rc-val rcr" id="mRare">0</div></div>
+    <div class="rc"><div class="rc-lbl">Epic</div><div class="rc-val rce" id="mEpic">0</div></div>
+    <div class="rc"><div class="rc-lbl">Legendary</div><div class="rc-val rcl" id="mLeg">0</div></div>
+  </div>
+  <div class="res-hdr">
+    <div><div class="res-ttl">ผลลัพธ์ล่าสุด</div><div class="res-sub">แสดงสูงสุด 80 รายการ</div></div>
+    <span class="res-tag">ไม่มี Pity 100%</span>
+  </div>
+  <div class="res-list" id="resultsList"><div class="empty">กดสุ่มเพื่อเริ่มจำลอง</div></div>
+</div>
+
+<!-- EV PEOPLE SIM TAB -->
+<div id="tab-ev" class="tp">
+  <div class="ev-sec-title">EV Summary — จำลองผลลัพธ์ของแต่ละคน</div>
+  <div class="ev-sec-sub">จำลองคนจำนวน N คน แต่ละคนสุ่มไปเรื่อยๆ จนได้ Legendary skin 1 ตัว แล้วดูว่าโดยเฉลี่ยแล้วต้องเสียเงินเท่าไหร่ ได้อะไรกลับมา</div>
+  <div class="cfg-disp">
+    <div><div class="cfg-lbl">Legendary Rate</div><div class="cfg-val" id="cfgLegRate">0.300%</div></div>
+    <div><div class="cfg-lbl">ต้นทุน / ครั้ง</div><div class="cfg-val" id="cfgCostPer">60 ฿</div></div>
+    <div><div class="cfg-lbl">มูลค่า Legendary</div><div class="cfg-val" id="cfgLegVal">20,000 ฿</div></div>
+  </div>
+  <div class="run-bar">
+    <div class="run-title">เลือกจำนวนคนที่ต้องการจำลอง</div>
+    <div class="run-grid">
+      <button class="run-btn" onclick="runPeopleSim(10)">10 คน</button>
+      <button class="run-btn" onclick="runPeopleSim(100)">100 คน</button>
+      <button class="run-btn" onclick="runPeopleSim(1000)">1,000 คน</button>
+      <button class="run-btn" onclick="runPeopleSim(10000)">10,000 คน</button>
+    </div>
+    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+      <button class="btn-sm" onclick="clearEvResults()">ล้างผล</button>
+      <button class="btn-export" id="exportBtn" onclick="exportExcel()" disabled>⬇ Export Excel (.csv)</button>
+      <span id="simStatus" style="font-size:11px;color:var(--txd)"></span>
+    </div>
+  </div>
+  <div class="loading-ev" id="loadingEv"><span class="spinner"></span>กำลังจำลอง...</div>
+  <div id="evResultsArea" style="display:none">
+    <div class="sumcards" id="summaryCards"></div>
+    <div class="dist-sec">
+      <div class="dist-title">การกระจายต้นทุน — ช่วงเงินที่แต่ละคนจ่าย (Percentile)</div>
+      <div class="dist-grid" id="distGrid"></div>
+    </div>
+    <div class="bar-wrap">
+      <div class="bar-title">Histogram — การกระจายจำนวนครั้งที่สุ่มก่อนได้ Legendary</div>
+      <div class="histo" id="histo"></div>
+      <div class="hx" id="histoX"></div>
+    </div>
+    <div class="table-hdr2">
+      <div class="t-ttl">ผลลัพธ์รายคน</div>
+      <div class="t-sub" id="tableSubtitle"></div>
+    </div>
+    <div class="ev-table-wrap">
+      <table>
+        <thead><tr><th>คนที่</th><th>ครั้งที่ได้ Leg</th><th>ต้นทุนรวม</th><th>Cubes</th><th>สกินที่ได้</th><th>Common</th><th>Rare</th><th>Epic</th><th>มูลค่ารวม</th><th>EV%</th><th>ขั้นจบ</th><th>หมายเหตุ</th></tr></thead>
+        <tbody id="evTableBody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- SETTINGS TAB -->
+<div id="tab-settings" class="tp">
+  <div class="ss">
+    <h3>ข้อมูลตู้</h3>
+    <div class="fg">
+      <div class="fld"><label>ชื่อตู้</label><input type="text" id="cfg_bannerName" value="สุ่มสกินแห่งตำนาน" oninput="updateConfig()"></div>
+      <div class="fld"><label>สกุลเงินสุ่ม</label><input type="text" id="cfg_currencyName" value="Rainbow Cubes" oninput="updateConfig()"></div>
+      <div class="fld"><label>ราคา 1 ครั้ง (Cubes)</label><input type="number" id="cfg_singleCost" value="300" oninput="updateConfig()"></div>
+      <div class="fld"><label>ราคา 10 ครั้ง (Cubes)</label><input type="number" id="cfg_tenCost" value="3000" oninput="updateConfig()"></div>
+      <div class="fld"><label>เงินจริงต่อครั้ง (฿)</label><input type="number" id="cfg_bahtPerPull" value="60" oninput="updateConfig()"></div>
+      <div class="fld"><label>ชื่อเศษดาว</label><input type="text" id="cfg_starShardName" value="เศษดาว / Chance Up Points" oninput="updateConfig()"></div>
+    </div>
+  </div>
+  <div class="ss">
+    <div class="rh">
+      <h3 style="margin:0">Rate ผลลัพธ์ (%)</h3>
+      <div style="display:flex;gap:7px;align-items:center">
+        <span id="rateTotalBadge" class="rtb rtg">100.000%</span>
+        <button class="btn-sm" onclick="autoFillCommon()">เติม Common ครบ 100%</button>
+      </div>
+    </div>
+    <div class="fg4">
+      <div class="fld"><label>Common</label><input type="number" id="cfg_commonRate" value="74.7" step="0.001" oninput="updateConfig()"></div>
+      <div class="fld"><label>Rare</label><input type="number" id="cfg_rareRate" value="20" step="0.001" oninput="updateConfig()"></div>
+      <div class="fld"><label>Epic</label><input type="number" id="cfg_epicRate" value="5" step="0.001" oninput="updateConfig()"></div>
+      <div class="fld"><label>Legendary</label><input type="number" id="cfg_legendaryRate" value="0.3" step="0.001" oninput="updateConfig()"></div>
+    </div>
+  </div>
+  <div class="ss">
+    <h3>ระบบเศษดาวและอัประดับ</h3>
+    <div class="fg">
+      <div class="fld"><label>เศษดาวจาก Common</label><input type="number" id="cfg_commonChancePoints" value="1" oninput="updateConfig()"></div>
+      <div class="fld"><label>เศษดาวจาก Rare</label><input type="number" id="cfg_rareChancePoints" value="2" oninput="updateConfig()"></div>
+      <div class="fld"><label>เศษดาวจาก Epic</label><input type="number" id="cfg_epicChancePoints" value="3" oninput="updateConfig()"></div>
+      <div class="fld"><label>เศษดาวจาก Legendary</label><input type="number" id="cfg_legendaryChancePoints" value="10" oninput="updateConfig()"></div>
+      <div class="fld"><label>แต้มครบเพื่ออัปขั้น</label><input type="number" id="cfg_pointsPerLevel" value="50" oninput="updateConfig()"></div>
+      <div class="fld"><label>ตัวคูณเพิ่มต่อขั้น</label><input type="number" id="cfg_levelMultiplierStep" value="0.3" step="0.1" oninput="updateConfig()"></div>
+    </div>
+  </div>
+  <div class="ss">
+    <h3>มูลค่าสกินต่อระดับ (฿)</h3>
+    <div class="fg4">
+      <div class="fld"><label>Common</label><input type="number" id="cfg_commonValue" value="120" oninput="updateConfig()"></div>
+      <div class="fld"><label>Rare</label><input type="number" id="cfg_rareValue" value="300" oninput="updateConfig()"></div>
+      <div class="fld"><label>Epic</label><input type="number" id="cfg_epicValue" value="1200" oninput="updateConfig()"></div>
+      <div class="fld"><label>Legendary</label><input type="number" id="cfg_legendaryValue" value="20000" oninput="updateConfig()"></div>
+    </div>
+  </div>
+  <div class="ss">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.75rem">
+      <h3 style="margin:0">สกิน Legendary ในตู้</h3>
+      <button class="badd" onclick="addSkin()">+ เพิ่มสกิน</button>
+    </div>
+    <div id="skinList"></div>
+  </div>
+</div>
+
+</div>
+
+<script>
+let config={bannerName:"สุ่มสกินแห่งตำนาน",themeNote:"ตู้สกิน Legendary ธีมนักแสดงและนักเขียนบท แรงบันดาลใจจากบทละคร Macbeth",currencyName:"Rainbow Cubes",starShardName:"เศษดาว / Chance Up Points",singleCost:300,tenCost:3000,bahtPerPull:60,commonRate:74.7,rareRate:20,epicRate:5,legendaryRate:0.3,commonChancePoints:1,rareChancePoints:2,epicChancePoints:3,legendaryChancePoints:10,pointsPerLevel:50,levelMultiplierStep:0.3,commonValue:120,rareValue:300,epicValue:1200,legendaryValue:20000,duplicateCrystalValue:10,skins:[{id:1,name:"โศกนาฎกรรมแสนตลกจากปลายน้ำหมึก",cookie:"คุกกี้อีเทอร์นอลชูการ์",rarity:"LEGENDARY",weight:1},{id:2,name:"ผู้เปลี่ยนตอนจบ",cookie:"คุกกี้ชาโดว์มิลค์",rarity:"LEGENDARY",weight:1}]};
+let state={level:1,points:0,ownedSkinIds:[],totalPulls:0,totalCubeCost:0,totalBahtCost:0,totalValue:0,commonHits:0,rareHits:0,epicHits:0,legendaryHits:0,duplicateLegendaryHits:0};
+let results=[],lastBatch=null,evSimData=null;
+const fmt=(n,d=0)=>Number(n||0).toLocaleString('th-TH',{maximumFractionDigits:d,minimumFractionDigits:d});
+const fmtB=n=>fmt(n,0)+' ฿';
+const fmtPct=n=>(Number(n||0)*100).toFixed(3)+'%';
+const fmtRate=n=>Number(n||0).toFixed(3)+'%';
+function getRateTotal(){return +config.commonRate+(+config.rareRate)+(+config.epicRate)+(+config.legendaryRate);}
+function isRateValid(){return Math.abs(getRateTotal()-100)<0.0001;}
+function getEffectiveRates(level=1){const bl=+config.legendaryRate/100,bc=+config.commonRate/100,br=+config.rareRate/100,be=+config.epicRate/100;const mul=1+(level-1)*+config.levelMultiplierStep;const leg=Math.min(1,bl*mul);const rem=Math.max(0,1-leg);const base=bc+br+be;if(base<=0)return{common:0,rare:0,epic:0,legendary:leg};return{common:rem*(bc/base),rare:rem*(br/base),epic:rem*(be/base),legendary:leg};}
+function pickRarity(level){const r=getEffectiveRates(level);const pool=[{rarity:'COMMON',rate:r.common,value:+config.commonValue,points:+config.commonChancePoints},{rarity:'RARE',rate:r.rare,value:+config.rareValue,points:+config.rareChancePoints},{rarity:'EPIC',rate:r.epic,value:+config.epicValue,points:+config.epicChancePoints},{rarity:'LEGENDARY',rate:r.legendary,value:+config.legendaryValue,points:+config.legendaryChancePoints}];let roll=Math.random();for(const item of pool){roll-=item.rate;if(roll<=0)return item;}return pool[pool.length-1];}
+function weightedPick(items){if(!items||!items.length)return null;const total=items.reduce((s,x)=>s+(+x.weight||0),0);if(total<=0)return items[0];let roll=Math.random()*total;for(const item of items){roll-=(+item.weight||0);if(roll<=0)return item;}return items[items.length-1];}
+
+function simulateOnePull(st){const pr=pickRarity(st.level);const pts=+pr.points||0,val=+pr.value||0;let ownedSkinIds=[...st.ownedSkinIds],result;if(pr.rarity==='LEGENDARY'){const skin=weightedPick(config.skins);const isDupe=skin?ownedSkinIds.includes(skin.id):false;result={type:'legendary',name:skin?.name||'LEGENDARY Skin',cookie:skin?.cookie||'',rarity:'LEGENDARY',isDupe,pointsGain:pts,bahtValue:val};if(skin&&!isDupe)ownedSkinIds.push(skin.id);}else{result={type:'normal',name:pr.rarity+' Skin',cookie:'ผลลัพธ์ทั่วไป',rarity:pr.rarity,isDupe:false,pointsGain:pts,bahtValue:val};}let nextPts=st.points+pts,nextLvl=st.level;const ppl=Math.max(1,+config.pointsPerLevel);while(nextPts>=ppl){nextPts-=ppl;nextLvl++;}return{result,valueGain:val,state:{...st,level:nextLvl,points:nextPts,ownedSkinIds,totalPulls:st.totalPulls+1,totalCubeCost:st.totalCubeCost+(+config.singleCost||0),totalBahtCost:st.totalBahtCost+(+config.bahtPerPull||0),totalValue:st.totalValue+val,commonHits:st.commonHits+(pr.rarity==='COMMON'?1:0),rareHits:st.rareHits+(pr.rarity==='RARE'?1:0),epicHits:st.epicHits+(pr.rarity==='EPIC'?1:0),legendaryHits:st.legendaryHits+(pr.rarity==='LEGENDARY'?1:0),duplicateLegendaryHits:st.duplicateLegendaryHits+(pr.rarity==='LEGENDARY'&&result.isDupe?1:0)}};}
+
+function doPull(times){if(!isRateValid()||!config.skins.length)return;let ws=state;const batch=[];let bB=0,bV=0,bL=0;for(let i=0;i<times;i++){const one=simulateOnePull(ws);ws=one.state;batch.push(one.result);bB+=+config.bahtPerPull||0;bV+=one.valueGain;if(one.result.type==='legendary')bL++;}state=ws;results=[...batch.reverse(),...results].slice(0,80);lastBatch={times,batchBahtCost:bB,batchValue:bV,batchLegendary:bL,ev:bB>0?bV/bB:0};renderSim();}
+function doReset(){state={level:1,points:0,ownedSkinIds:[],totalPulls:0,totalCubeCost:0,totalBahtCost:0,totalValue:0,commonHits:0,rareHits:0,epicHits:0,legendaryHits:0,duplicateLegendaryHits:0};results=[];lastBatch=null;renderSim();}
+
+function renderSim(){document.getElementById('sTotalPulls').textContent=fmt(state.totalPulls)+' ครั้ง';document.getElementById('sCubes').textContent=fmt(state.totalCubeCost);document.getElementById('sBaht').textContent=fmtB(state.totalBahtCost);document.getElementById('sLeg').textContent=state.legendaryHits;const ev=state.totalBahtCost>0?state.totalValue/state.totalBahtCost:0;document.getElementById('sEV').textContent=state.totalPulls>0?fmt(ev*100,1)+'%':'—';document.getElementById('mCommon').textContent=state.commonHits;document.getElementById('mRare').textContent=state.rareHits;document.getElementById('mEpic').textContent=state.epicHits;document.getElementById('mLeg').textContent=state.legendaryHits;const ppl=Math.max(1,+config.pointsPerLevel);document.getElementById('levelNum').textContent='ขั้น '+state.level;const mul=1+(state.level-1)*(+config.levelMultiplierStep);document.getElementById('multNum').textContent='× '+mul.toFixed(1);document.getElementById('levelBar').style.width=(state.points/ppl*100)+'%';document.getElementById('ptsText').textContent=state.points+'/'+ppl+' '+config.starShardName;const rates=getEffectiveRates(state.level);document.getElementById('rateChips').innerHTML=`<span class="chip">Com ${fmtPct(rates.common)}</span><span class="chip">Rare ${fmtPct(rates.rare)}</span><span class="chip">Epic ${fmtPct(rates.epic)}</span><span class="chip leg">Leg ${fmtPct(rates.legendary)}</span>`;if(lastBatch){document.getElementById('batchBox').style.display='block';document.getElementById('bTimes').textContent=lastBatch.times+' ครั้ง';document.getElementById('bBaht').textContent=fmtB(lastBatch.batchBahtCost);document.getElementById('bVal').textContent=fmtB(lastBatch.batchValue);document.getElementById('bLeg').textContent=lastBatch.batchLegendary;document.getElementById('bEV').textContent=fmt(lastBatch.ev*100,1)+'%';}const rl=document.getElementById('resultsList');if(!results.length){rl.innerHTML='<div class="empty">กดสุ่มเพื่อเริ่มจำลอง</div>';return;}rl.innerHTML=results.map((item,i)=>{const isLeg=item.type==='legendary';let bc='bco';if(item.isDupe)bc='bdu';else if(item.rarity==='RARE')bc='bra';else if(item.rarity==='EPIC')bc='bep';else if(item.rarity==='LEGENDARY')bc='ble';return`<div class="rrow ${isLeg?'rrow-l':'rrow-n'}${i===0?' fi':''}"><div><div class="rn">${item.name}</div><div class="rs2">${item.cookie}</div></div><div style="text-align:right"><span class="rbadge ${bc}">${item.isDupe?'DUPLICATE':item.rarity}</span><div class="rpts">+${item.pointsGain||0} เศษดาว · ${fmtB(item.bahtValue)}</div></div></div>`;}).join('');}
+
+function renderHero(){document.getElementById('bannerName').innerHTML='สุ่มสกิน<span>แห่งตำนาน</span>';document.getElementById('themeNote').textContent=config.themeNote;document.getElementById('skinBadges').innerHTML=config.skins.map(s=>`<span class="skin-pill">${s.cookie} · ${s.name}</span>`).join('');const valid=isRateValid();document.getElementById('rateWarn').style.display=valid?'none':'block';document.getElementById('btn1').disabled=!valid||!config.skins.length;document.getElementById('btn10').disabled=!valid||!config.skins.length;document.getElementById('cost1').textContent=fmt(config.singleCost)+' '+config.currencyName+' · '+fmtB(config.bahtPerPull);document.getElementById('cost10').textContent=fmt(config.tenCost)+' '+config.currencyName+' · '+fmtB(config.bahtPerPull*10);}
+
+function simulateOnePerson(){let level=1,points=0,pulls=0,totalBaht=0,totalValue=0,commonHits=0,rareHits=0,epicHits=0,cubeCost=0,legSkinName='';const ppl=Math.max(1,+config.pointsPerLevel);let gotLeg=false;while(!gotLeg){const pr=pickRarity(level);pulls++;cubeCost+=+config.singleCost||0;totalBaht+=+config.bahtPerPull||0;totalValue+=+pr.value||0;let pts=+pr.points||0,nextPts=points+pts,nextLvl=level;while(nextPts>=ppl){nextPts-=ppl;nextLvl++;}points=nextPts;level=nextLvl;if(pr.rarity==='COMMON')commonHits++;else if(pr.rarity==='RARE')rareHits++;else if(pr.rarity==='EPIC')epicHits++;else if(pr.rarity==='LEGENDARY'){gotLeg=true;const skin=weightedPick(config.skins);legSkinName=skin?skin.name:'Legendary Skin';}}return{pulls,cubeCost,totalBaht,totalValue,commonHits,rareHits,epicHits,legSkinName,evPct:totalBaht>0?totalValue/totalBaht:0,finalLevel:level};}
+
+function runPeopleSim(n){if(!isRateValid()||!config.skins.length)return;document.getElementById('loadingEv').style.display='block';document.getElementById('evResultsArea').style.display='none';document.getElementById('simStatus').textContent='';document.getElementById('exportBtn').disabled=true;document.querySelectorAll('.run-btn').forEach(b=>b.disabled=true);setTimeout(()=>{const res=[];for(let i=0;i<n;i++)res.push(simulateOnePerson());evSimData={n,results:res};document.getElementById('loadingEv').style.display='none';renderEvResults(res,n);document.querySelectorAll('.run-btn').forEach(b=>b.disabled=false);document.getElementById('exportBtn').disabled=false;document.getElementById('simStatus').textContent=`จำลอง ${fmt(n)} คน เสร็จแล้ว`;},50);}
+
+function renderEvResults(res,n){
+  const costs=res.map(r=>r.totalBaht).sort((a,b)=>a-b);
+  const pulls=res.map(r=>r.pulls).sort((a,b)=>a-b);
+  const avgCost=costs.reduce((s,v)=>s+v,0)/n;
+  const avgPulls=pulls.reduce((s,v)=>s+v,0)/n;
+  const avgEV=res.reduce((s,r)=>s+r.evPct,0)/n;
+  document.getElementById('cfgLegRate').textContent=Number(config.legendaryRate).toFixed(3)+'%';
+  document.getElementById('cfgCostPer').textContent=fmtB(config.bahtPerPull);
+  document.getElementById('cfgLegVal').textContent=fmtB(config.legendaryValue);
+  document.getElementById('summaryCards').innerHTML=`<div class="smc gold"><div class="smc-lbl">ต้นทุนเฉลี่ย / คน</div><div class="smc-val">${fmtB(avgCost)}</div></div><div class="smc cyan"><div class="smc-lbl">ครั้งเฉลี่ยก่อนได้ Leg</div><div class="smc-val">${fmt(avgPulls,1)} ครั้ง</div></div><div class="smc pink"><div class="smc-lbl">ต้นทุน Min – Max</div><div class="smc-val">${fmtB(costs[0])} – ${fmtB(costs[n-1])}</div></div><div class="smc green"><div class="smc-lbl">EV เฉลี่ย</div><div class="smc-val">${fmt(avgEV*100,1)}%</div></div>`;
+  const pcts=[10,25,50,75,90];
+  document.getElementById('distGrid').innerHTML=pcts.map(p=>{const idx=Math.min(Math.floor(p/100*(n-1)),n-1);const pullsS=pulls;return`<div class="dist-item"><div class="di-lbl">P${p}</div><div class="di-val">${fmtB(costs[idx])}</div><div class="di-sub">${fmt(pullsS[idx])} ครั้ง</div></div>`;}).join('');
+  const maxP=pulls[pulls.length-1];const buckets=Math.min(10,n);const bSize=Math.max(1,Math.ceil(maxP/buckets));const counts=Array(buckets).fill(0);res.forEach(r=>{const b=Math.min(Math.floor(r.pulls/bSize),buckets-1);counts[b]++;});const maxC=Math.max(...counts);document.getElementById('histo').innerHTML=counts.map(c=>`<div class="hcol"><div class="hbar" style="height:${maxC>0?Math.max(4,(c/maxC)*72):4}px"></div></div>`).join('');document.getElementById('histoX').innerHTML=counts.map((c,i)=>`<div class="hxl">${fmt(i*bSize+1)}</div>`).join('');
+  const display=res.slice(0,Math.min(n,500));document.getElementById('tableSubtitle').textContent=n>500?`แสดง 500 จาก ${fmt(n)} คน`:`ทั้งหมด ${fmt(n)} คน`;
+  const minP=Math.min(...res.map(r=>r.pulls)),maxPall=Math.max(...res.map(r=>r.pulls));
+  const ec=p=>p>=1?'evbdg evg':'evbdg evr';
+  document.getElementById('evTableBody').innerHTML=display.map((r,i)=>{const note=r.pulls===minP?`<span class="evbdg lucky">โชคดีที่สุด</span>`:r.pulls===maxPall?`<span class="evbdg unlucky">สุ่มมากที่สุด</span>`:'';return`<tr class="${i===0?'fi':''}"><td style="color:var(--txf)">${fmt(i+1)}</td><td style="font-weight:500">${fmt(r.pulls)} ครั้ง</td><td style="color:var(--gold-l);font-weight:500">${fmtB(r.totalBaht)}</td><td style="color:var(--txd)">${fmt(r.cubeCost)}</td><td style="font-size:10px;color:#c4a8f0;max-width:130px">${r.legSkinName}</td><td style="color:#c0c0c0">${r.commonHits}</td><td style="color:#60aaff">${r.rareHits}</td><td style="color:#c084fc">${r.epicHits}</td><td>${fmtB(r.totalValue)}</td><td><span class="${ec(r.evPct)}">${fmt(r.evPct*100,1)}%</span></td><td style="color:var(--txd)">ขั้น ${r.finalLevel}</td><td>${note}</td></tr>`;}).join('');
+  document.getElementById('evResultsArea').style.display='block';
+}
+
+function clearEvResults(){evSimData=null;document.getElementById('evResultsArea').style.display='none';document.getElementById('simStatus').textContent='';document.getElementById('exportBtn').disabled=true;}
+
+function exportExcel(){
+  if(!evSimData)return;
+  const{n,results:res}=evSimData;
+  const costs=res.map(r=>r.totalBaht).sort((a,b)=>a-b);
+  const pulls=res.map(r=>r.pulls).sort((a,b)=>a-b);
+  const avgCost=costs.reduce((s,v)=>s+v,0)/n;
+  const avgPulls=pulls.reduce((s,v)=>s+v,0)/n;
+  const rows=[['คนที่','ครั้งที่ได้ Legendary','ต้นทุนรวม (฿)','Rainbow Cubes ที่ใช้','สกินที่ได้','Common','Rare','Epic','มูลค่ารวมที่ได้ (฿)','EV (%)','ขั้นจบ']];
+  res.forEach((r,i)=>rows.push([i+1,r.pulls,r.totalBaht,r.cubeCost,r.legSkinName,r.commonHits,r.rareHits,r.epicHits,Math.round(r.totalValue),(r.evPct*100).toFixed(2),r.finalLevel]));
+  rows.push([]);
+  rows.push(['== สรุปสถิติ ==','','','','','','','','','','']);
+  rows.push(['จำนวนคนที่จำลอง',n]);
+  rows.push(['ชื่อตู้',config.bannerName]);
+  rows.push(['Legendary Rate (%)',config.legendaryRate]);
+  rows.push(['ต้นทุน/ครั้ง (฿)',config.bahtPerPull]);
+  rows.push(['Rainbow Cubes/ครั้ง',config.singleCost]);
+  rows.push(['มูลค่า Legendary (฿)',config.legendaryValue]);
+  rows.push(['ต้นทุนเฉลี่ย/คน (฿)',avgCost.toFixed(2)]);
+  rows.push(['ครั้งเฉลี่ยก่อนได้ Legendary',avgPulls.toFixed(2)]);
+  rows.push(['ต้นทุนต่ำสุด (฿)',costs[0]]);
+  rows.push(['ต้นทุนสูงสุด (฿)',costs[n-1]]);
+  rows.push(['P10 (฿)',costs[Math.floor(.1*(n-1))]]);
+  rows.push(['P25 (฿)',costs[Math.floor(.25*(n-1))]]);
+  rows.push(['P50 Median (฿)',costs[Math.floor(.5*(n-1))]]);
+  rows.push(['P75 (฿)',costs[Math.floor(.75*(n-1))]]);
+  rows.push(['P90 (฿)',costs[Math.floor(.9*(n-1))]]);
+  const csv=['\uFEFF',...rows.map(r=>r.map(v=>`"${String(v==null?'':v).replace(/"/g,'""')}"`).join(','))].join('\n');
+  const blob=new Blob([csv],{type:'text/csv;charset=utf-8'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');a.href=url;a.download=`gacha_ev_${n}คน_${config.bannerName}.csv`;
+  document.body.appendChild(a);a.click();document.body.removeChild(a);URL.revokeObjectURL(url);
+}
+
+function renderSkinList(){document.getElementById('skinList').innerHTML=config.skins.map((s,i)=>`<div class="sk-row"><div class="sk-fields"><div class="fld"><label>ชื่อสกิน</label><input type="text" value="${s.name}" oninput="updateSkin(${i},'name',this.value)"></div><div class="fld"><label>ตัวละคร</label><input type="text" value="${s.cookie}" oninput="updateSkin(${i},'cookie',this.value)"></div><div class="fld"><label>Weight</label><input type="number" value="${s.weight}" min="0" oninput="updateSkin(${i},'weight',+this.value)"></div><div style="display:flex;align-items:flex-end;padding-bottom:1px"><button class="bdel" onclick="removeSkin(${i})">✕</button></div></div></div>`).join('');}
+function updateSkin(i,key,val){config.skins[i][key]=val;renderHero();}
+function addSkin(){config.skins.push({id:Date.now(),name:'สกินใหม่',cookie:'ชื่อตัวละคร',rarity:'LEGENDARY',weight:1});renderSkinList();renderHero();}
+function removeSkin(i){config.skins.splice(i,1);renderSkinList();renderHero();}
+function updateConfig(){const fields=['currencyName','starShardName','singleCost','tenCost','bahtPerPull','commonRate','rareRate','epicRate','legendaryRate','commonChancePoints','rareChancePoints','epicChancePoints','legendaryChancePoints','pointsPerLevel','levelMultiplierStep','commonValue','rareValue','epicValue','legendaryValue'];fields.forEach(f=>{const el=document.getElementById('cfg_'+f);if(el)config[f]=el.type==='number'?+el.value:el.value;});const el=document.getElementById('cfg_bannerName');if(el)config.bannerName=el.value;const total=getRateTotal(),valid=isRateValid();const rb=document.getElementById('rateTotalBadge');rb.textContent=total.toFixed(3)+'%';rb.className='rtb '+(valid?'rtg':'rtb2');renderHero();}
+function autoFillCommon(){const others=(+config.rareRate)+(+config.epicRate)+(+config.legendaryRate);config.commonRate=+Math.max(0,100-others).toFixed(3);document.getElementById('cfg_commonRate').value=config.commonRate;updateConfig();}
+function switchTab(name){document.querySelectorAll('.tb').forEach((t,i)=>t.classList.toggle('a',['sim','ev','settings'][i]===name));document.querySelectorAll('.tp').forEach(p=>p.classList.toggle('a',p.id==='tab-'+name));}
+
+renderHero();renderSim();renderSkinList();
+</script>
+</body>
+</html>
